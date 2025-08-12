@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@uiw/react-md-editor/markdown-editor.css';
+@import '@uiw/react-markdown-preview/markdown.css';
 
 :root {
   --background: #ffffff;
@@ -38,4 +40,78 @@ body {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* MDEditor customization */
+.w-md-editor {
+  background-color: #ffffff !important;
+}
+
+.w-md-editor.w-md-editor-focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25) !important;
+}
+
+.w-md-editor-text-container .w-md-editor-text {
+  font-family: inherit !important;
+  color: #1f2937 !important;
+  background-color: #ffffff !important;
+}
+
+.w-md-editor-preview {
+  background-color: #ffffff !important;
+}
+
+.wmde-markdown {
+  background-color: transparent !important;
+  color: #1f2937 !important;
+}
+
+.wmde-markdown h1,
+.wmde-markdown h2,
+.wmde-markdown h3,
+.wmde-markdown h4,
+.wmde-markdown h5,
+.wmde-markdown h6 {
+  color: #1f2937 !important;
+}
+
+.wmde-markdown p {
+  color: #374151 !important;
+  line-height: 1.6 !important;
+}
+
+.wmde-markdown code {
+  background-color: #f3f4f6 !important;
+  color: #dc2626 !important;
+  padding: 2px 4px !important;
+  border-radius: 4px !important;
+}
+
+.wmde-markdown pre {
+  background-color: #f9fafb !important;
+  border: 1px solid #e5e7eb !important;
+  border-radius: 6px !important;
+}
+
+.wmde-markdown blockquote {
+  border-left: 4px solid #d1d5db !important;
+  background-color: #f9fafb !important;
+  color: #6b7280 !important;
+}
+
+.wmde-markdown table {
+  border-collapse: collapse !important;
+  width: 100% !important;
+}
+
+.wmde-markdown table th,
+.wmde-markdown table td {
+  border: 1px solid #e5e7eb !important;
+  padding: 8px 12px !important;
+}
+
+.wmde-markdown table th {
+  background-color: #f9fafb !important;
+  font-weight: 600 !important;
 }
