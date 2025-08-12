@@ -5,6 +5,7 @@ import { useMemos } from '@/hooks/useMemos'
 import { Memo, MemoFormData } from '@/types/memo'
 import MemoList from '@/components/MemoList'
 import MemoForm from '@/components/MemoForm'
+import MemoViewer from '@/components/MemoViewer'
 
 export default function Home() {
   const {
@@ -22,15 +23,17 @@ export default function Home() {
 
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingMemo, setEditingMemo] = useState<Memo | null>(null)
+  const [viewingMemo, setViewingMemo] = useState<Memo | null>(null)
+  const [isViewerOpen, setIsViewerOpen] = useState(false)
 
-  const handleCreateMemo = (formData: MemoFormData) => {
-    createMemo(formData)
+  const handleCreateMemo = async (formData: MemoFormData) => {
+    await createMemo(formData)
     setIsFormOpen(false)
   }
 
-  const handleUpdateMemo = (formData: MemoFormData) => {
+  const handleUpdateMemo = async (formData: MemoFormData) => {
     if (editingMemo) {
-      updateMemo(editingMemo.id, formData)
+      await updateMemo(editingMemo.id, formData)
       setEditingMemo(null)
     }
   }
@@ -43,6 +46,25 @@ export default function Home() {
   const handleCloseForm = () => {
     setIsFormOpen(false)
     setEditingMemo(null)
+  }
+
+  const handleViewMemo = (memo: Memo) => {
+    setViewingMemo(memo)
+    setIsViewerOpen(true)
+  }
+
+  const handleCloseViewer = () => {
+    setIsViewerOpen(false)
+    setViewingMemo(null)
+  }
+
+  const handleEditFromViewer = (memo: Memo) => {
+    setEditingMemo(memo)
+    setIsFormOpen(true)
+  }
+
+  const handleDeleteMemo = async (id: string) => {
+    await deleteMemo(id)
   }
 
   return (
@@ -92,7 +114,8 @@ export default function Home() {
           onSearchChange={searchMemos}
           onCategoryChange={filterByCategory}
           onEditMemo={handleEditMemo}
-          onDeleteMemo={deleteMemo}
+          onDeleteMemo={handleDeleteMemo}
+          onViewMemo={handleViewMemo}
           stats={stats}
         />
       </main>
@@ -103,6 +126,15 @@ export default function Home() {
         onClose={handleCloseForm}
         onSubmit={editingMemo ? handleUpdateMemo : handleCreateMemo}
         editingMemo={editingMemo}
+      />
+
+      {/* 메모 뷰어 */}
+      <MemoViewer
+        memo={viewingMemo}
+        isOpen={isViewerOpen}
+        onClose={handleCloseViewer}
+        onEdit={handleEditFromViewer}
+        onDelete={handleDeleteMemo}
       />
     </div>
   )

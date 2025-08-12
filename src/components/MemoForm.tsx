@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import MDEditor from '@uiw/react-md-editor'
 import {
   Memo,
   MemoFormData,
@@ -11,7 +12,7 @@ import {
 interface MemoFormProps {
   isOpen: boolean
   onClose: () => void
-  onSubmit: (data: MemoFormData) => void
+  onSubmit: (data: MemoFormData) => Promise<void>
   editingMemo?: Memo | null
 }
 
@@ -26,6 +27,7 @@ export default function MemoForm({
     content: '',
     category: 'personal',
     tags: [],
+    isMarkdown: false,
   })
   const [tagInput, setTagInput] = useState('')
 
@@ -37,6 +39,7 @@ export default function MemoForm({
         content: editingMemo.content,
         category: editingMemo.category,
         tags: editingMemo.tags,
+        isMarkdown: editingMemo.isMarkdown || false,
       })
     } else {
       setFormData({
@@ -44,18 +47,19 @@ export default function MemoForm({
         content: '',
         category: 'personal',
         tags: [],
+        isMarkdown: false,
       })
     }
     setTagInput('')
   }, [editingMemo, isOpen])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.title.trim() || !formData.content.trim()) {
       alert('제목과 내용을 모두 입력해주세요.')
       return
     }
-    onSubmit(formData)
+    await onSubmit(formData)
     onClose()
   }
 
@@ -168,28 +172,83 @@ export default function MemoForm({
               </select>
             </div>
 
+            {/* 마크다운 모드 토글 */}
+            <div>
+              <div className="flex items-center justify-between">
+                <label className="block text-sm font-medium text-gray-700">
+                  편집 모드
+                </label>
+                <div className="flex items-center gap-3">
+                  <label className="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="editMode"
+                      checked={!formData.isMarkdown}
+                      onChange={() => setFormData(prev => ({ ...prev, isMarkdown: false }))}
+                      className="form-radio text-blue-600"
+                    />
+                    <span className="ml-2 text-sm text-gray-600">일반 텍스트</span>
+                  </label>
+                  <label className="inline-flex items-center">
+                    <input
+                      type="radio"
+                      name="editMode"
+                      checked={formData.isMarkdown}
+                      onChange={() => setFormData(prev => ({ ...prev, isMarkdown: true }))}
+                      className="form-radio text-blue-600"
+                    />
+                    <span className="ml-2 text-sm text-gray-600">마크다운</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
             {/* 내용 */}
             <div>
               <label
                 htmlFor="content"
                 className="block text-sm font-medium text-gray-700 mb-2"
               >
-                내용 *
+                내용 * {formData.isMarkdown && (
+                  <span className="text-xs text-gray-500 ml-2">
+                    (마크다운 에디터 - 실시간 프리뷰 지원)
+                  </span>
+                )}
               </label>
-              <textarea
-                id="content"
-                value={formData.content}
-                onChange={e =>
-                  setFormData(prev => ({
-                    ...prev,
-                    content: e.target.value,
-                  }))
-                }
-                className="placeholder-gray-400 text-gray-400 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
-                placeholder="메모 내용을 입력하세요"
-                rows={8}
-                required
-              />
+              
+              {formData.isMarkdown ? (
+                <div className="border border-gray-300 rounded-lg overflow-hidden">
+                  <MDEditor
+                    value={formData.content}
+                    onChange={(val) =>
+                      setFormData(prev => ({
+                        ...prev,
+                        content: val || '',
+                      }))
+                    }
+                    preview="live"
+                    hideToolbar={false}
+                    visibleDragBar={false}
+                    data-color-mode="light"
+                    height={300}
+                  />
+                </div>
+              ) : (
+                <textarea
+                  id="content"
+                  value={formData.content}
+                  onChange={e =>
+                    setFormData(prev => ({
+                      ...prev,
+                      content: e.target.value,
+                    }))
+                  }
+                  className="placeholder-gray-400 text-gray-400 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
+                  placeholder="메모 내용을 입력하세요"
+                  rows={8}
+                  required
+                />
+              )}
             </div>
 
             {/* 태그 */}
